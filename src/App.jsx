@@ -994,7 +994,9 @@ export default function App() {
                     size={200}
                   />
 
-                  <code>{p.qr_token}</code>
+                  <code style={{wordBreak:'break-all'}}>
+  {`${window.location.origin}/?ticket=${p.qr_token}`}
+</code>
                 </details>
               </article>
             ))}
