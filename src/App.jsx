@@ -990,8 +990,7 @@ export default function App() {
                   </summary>
 
                   <QRCodeSVG
-                    value={`${window.location.origin}/?
-                    ticket=${encodeURIComponent(p.qr_token)}`}
+                    value={`${window.location.origin}/?ticket=${encodeURIComponent(p.qr_token)}`}
                     size={200}
                   />
 
