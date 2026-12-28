@@ -364,28 +364,36 @@ export default function App() {
     setBusy(false);
   }
 
-  async function addSeat() {
-    const next = Math.max(
-      0,
-      ...seats.map(s=>Number(s.seat_number))
-    ) + 1;
 
-    const {error:e} = await supabase
-      .from('seats')
-      .insert({
-        event_id:Number(eventId),
-        seat_number:next,
-        position_x:80+(seats.length%6)*85,
-        position_y:80+Math.floor(seats.length/6)*85,
-        is_active:true
-      });
+async function addSeat() {
+  const usedNumbers = new Set(
+    seats.map(s => Number(s.seat_number))
+  );
 
-    if (e) setError(e.message);
-    else {
-      setSelectedSeat(next);
-      loadSeats();
-    }
+  let next = 1;
+
+  while (usedNumbers.has(next)) {
+    next++;
   }
+
+  const { error: e } = await supabase
+    .from('seats')
+    .insert({
+      event_id: Number(eventId),
+      seat_number: next,
+      position_x: 80 + (seats.length % 6) * 85,
+      position_y: 80 + Math.floor(seats.length / 6) * 85,
+      is_active: true
+    });
+
+  if (e) {
+    setError(e.message);
+  } else {
+    setSelectedSeat(next);
+    loadSeats();
+  }
+}
+
 
   function startDrag(e,seat) {
     const rect = e.currentTarget.parentElement.getBoundingClientRect();
