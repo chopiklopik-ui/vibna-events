@@ -474,27 +474,43 @@ async function addSeat() {
     loadSeats();
   }
 
-  async function deleteSeat(number) {
-    if (people.some(p=>
-      Number(p.seat_number)===Number(number) &&
-      p.ticket_status==='valid'
-    )) {
-      setError('لا يمكن حذف مقعد مرتبط بتذكرة صالحة.');
-      return;
-    }
+  
+async function deleteSeat(number) {
+  setError('');
 
-    const {error:e} = await supabase
-      .from('seats')
-      .delete()
-      .eq('event_id',Number(eventId))
-      .eq('seat_number',number);
+  // إلغاء تذكرة المشارك وفصل المقعد عنه
+  const { error: updateError } = await supabase
+    .from('participants')
+    .update({
+      ticket_status: 'cancelled',
+      seat_number: null
+    })
+    .eq('event_id', Number(eventId))
+    .eq('seat_number', Number(number))
+    .eq('ticket_status', 'valid');
 
-    if (e) setError(e.message);
-    else {
-      setSelectedSeat(null);
-      loadSeats();
-    }
+  if (updateError) {
+    setError(updateError.message);
+    return;
   }
+
+  // حذف المقعد
+  const { error: deleteError } = await supabase
+    .from('seats')
+    .delete()
+    .eq('event_id', Number(eventId))
+    .eq('seat_number', Number(number));
+
+  if (deleteError) {
+    setError(deleteError.message);
+    return;
+  }
+
+  setSelectedSeat(null);
+  await loadSeats();
+  await loadPeople();
+}
+
 
   async function createPerson(e) {
     e.preventDefault();
